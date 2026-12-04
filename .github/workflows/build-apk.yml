@@ -14,11 +14,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cari folder project
+      - name: Siapkan project
         id: p
         run: |
           f=$(find . -name settings.gradle.kts -not -path "*/.git/*" | head -1)
-          if [ -z "$f" ]; then echo "settings.gradle.kts tidak ditemukan"; exit 1; fi
+          if [ -z "$f" ]; then
+            z=$(ls *.zip 2>/dev/null | head -1)
+            if [ -n "$z" ]; then
+              mkdir -p _proj && unzip -q "$z" -d _proj
+              f=$(find _proj -name settings.gradle.kts | head -1)
+            fi
+          fi
+          if [ -z "$f" ]; then
+            echo "Project tidak ditemukan. Upload file zip atau isi project ke root repo."
+            exit 1
+          fi
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
@@ -47,4 +57,3 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Shot Cam build ${{ github.run_number }}
           files: ShotCam.apk
-          
